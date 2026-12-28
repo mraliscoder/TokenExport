@@ -1,0 +1,7 @@
+#pragma once
+
+#define IDI_APP_ICON 101
+#define IDR_P12UTILITY 1001
+#define IDD_PIN_DIALOG 1100
+#define IDC_PIN_EDIT 1101
+#define IDC_PIN_STATIC 1102

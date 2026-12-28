@@ -1,0 +1,27 @@
+# Visual Studio and local tooling
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Native build output and test artifacts
+build/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.tlog
+*.lastbuildstate
+
+# Generated application binaries (embedded tools under assets remain tracked)
+/*.exe
+/*.exe.sha256
+
+# Exported key material and local container backups
+*.key
+*.p12
+*.pfx
+*_backup/
+
+# Temporary application work directories
+.tokenexport-*

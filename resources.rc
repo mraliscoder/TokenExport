@@ -1,0 +1,49 @@
+#include <windows.h>
+#include <winver.h>
+#include "src/resources.h"
+
+#pragma code_page(65001)
+
+IDI_APP_ICON ICON "assets/icon.ico"
+IDR_P12UTILITY RCDATA "assets/p12utility.win32.exe"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Ilin Eduard Alekseevich\0"
+            VALUE "FileDescription", "TokenExport\0"
+            VALUE "FileVersion", "1.0.0.0\0"
+            VALUE "InternalName", "TokenExport\0"
+            VALUE "LegalCopyright", "Ilin Eduard Alekseevich\0"
+            VALUE "OriginalFilename", "TokenExport.exe\0"
+            VALUE "ProductName", "TokenExport\0"
+            VALUE "ProductVersion", "1.0.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+IDD_PIN_DIALOG DIALOGEX 0, 0, 250, 90
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "PIN-код Рутокена"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT           "Введите пользовательский PIN-код:", IDC_PIN_STATIC, 12, 12, 226, 12
+    EDITTEXT        IDC_PIN_EDIT, 12, 30, 226, 16, ES_PASSWORD | ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Продолжить", IDOK, 74, 62, 78, 18
+    PUSHBUTTON      "Отмена", IDCANCEL, 160, 62, 78, 18
+END

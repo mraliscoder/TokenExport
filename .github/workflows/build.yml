@@ -1,0 +1,75 @@
+name: Build TokenExport
+
+# Required repository secrets for signed tag releases:
+# SIGNSERVER_URL, SIGNSERVER_SUB, SIGNSERVER_SECRET.
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build application and test binaries
+        shell: cmd
+        run: build.cmd test
+
+      - name: Sign TokenExport
+        if: startsWith(github.ref, 'refs/tags/')
+        id: sign
+        uses: sculkdev/sign-with-signserver@v1
+        with:
+          url: ${{ secrets.SIGNSERVER_URL }}
+          path: TokenExport.exe
+          sub: ${{ secrets.SIGNSERVER_SUB }}
+          secret: ${{ secrets.SIGNSERVER_SECRET }}
+          in-place: true
+          require-timestamp: true
+          fail-on-warning: true
+
+      - name: Verify Authenticode signature
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath TokenExport.exe
+          if ($signature.Status -ne 'Valid') {
+            throw "Authenticode verification failed: $($signature.Status). $($signature.StatusMessage)"
+          }
+          $signature | Select-Object Status, StatusMessage, SignerCertificate | Format-List
+
+      - name: Create release checksum
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath TokenExport.exe).Hash.ToLowerInvariant()
+          $content = "$hash  TokenExport.exe`n"
+          [System.IO.File]::WriteAllText("$PWD\TokenExport.exe.sha256", $content, [System.Text.Encoding]::ASCII)
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokenExport-windows-x86
+          path: TokenExport.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release create $tag TokenExport.exe TokenExport.exe.sha256 --title "TokenExport $tag" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation failed" }
